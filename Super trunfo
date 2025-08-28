@@ -1,0 +1,137 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_CARTAS 100
+#define TAM_NOME 50
+#define TAM_ESTADO 3
+
+typedef struct {
+    char estado[TAM_ESTADO];
+    int codigo;
+    char nome[TAM_NOME];
+    long long populacao;
+    double pib;
+    double area;
+    int pontos_turisticos;
+    double densidade_populacional;
+    double pib_per_capita;
+} Carta;
+
+void cadastrarCarta(Carta cartas[], int *numCartas);
+void exibirCarta(Carta c);
+void exibirTodasCartas(Carta cartas[], int numCartas);
+void calcularPropriedadesDerivadas(Carta *c);
+
+int main() {
+    Carta cartas[MAX_CARTAS];
+    int numCartas = 0;
+    int opcao;
+    
+    printf("=== SISTEMA DE CADASTRO - SUPER TRUNFO DE PAÍSES ===\n");
+    
+    do {
+        printf("\nMenu:\n");
+        printf("1. Cadastrar nova carta\n");
+        printf("2. Exibir todas as cartas\n");
+        printf("3. Sair\n");
+        printf("Escolha uma opção: ");
+        scanf("%d", &opcao);
+        
+        switch(opcao) {
+            case 1:
+                if (numCartas < MAX_CARTAS) {
+                    cadastrarCarta(cartas, &numCartas);
+                } else {
+                    printf("Limite máximo de cartas atingido!\n");
+                }
+                break;
+            case 2:
+                exibirTodasCartas(cartas, numCartas);
+                break;
+            case 3:
+                printf("Encerrando o sistema...\n");
+                break;
+            default:
+                printf("Opção inválida! Tente novamente.\n");
+        }
+    } while (opcao != 3);
+    
+    return 0;
+}
+
+void cadastrarCarta(Carta cartas[], int *numCartas) {
+    Carta novaCarta;
+    
+    printf("\n--- Cadastro de Nova Carta ---\n");
+    
+    printf("Estado (sigla): ");
+    scanf("%s", novaCarta.estado);
+    
+    printf("Código: ");
+    scanf("%d", &novaCarta.codigo);
+    
+    printf("Nome da cidade: ");
+    getchar(); // Limpar o buffer
+    fgets(novaCarta.nome, TAM_NOME, stdin);
+    novaCarta.nome[strcspn(novaCarta.nome, "\n")] = 0; // Remover quebra de linha
+    
+    printf("População: ");
+    scanf("%lld", &novaCarta.populacao);
+    
+    printf("PIB (em milhões): ");
+    scanf("%lf", &novaCarta.pib);
+    
+    printf("Área (em km²): ");
+    scanf("%lf", &novaCarta.area);
+    
+    printf("Número de pontos turísticos: ");
+    scanf("%d", &novaCarta.pontos_turisticos);
+    
+    // Calcular propriedades derivadas
+    calcularPropriedadesDerivadas(&novaCarta);
+    
+    cartas[*numCartas] = novaCarta;
+    (*numCartas)++;
+    
+    printf("Carta cadastrada com sucesso!\n");
+}
+
+void calcularPropriedadesDerivadas(Carta *c) {
+    // Calcular densidade populacional (habitantes por km²)
+    if (c->area > 0) {
+        c->densidade_populacional = c->populacao / c->area;
+    } else {
+        c->densidade_populacional = 0;
+    }
+    
+    // Calcular PIB per capita
+    if (c->populacao > 0) {
+        c->pib_per_capita = (c->pib * 1000000) / c->populacao; // Convertendo PIB para valor absoluto
+    } else {
+        c->pib_per_capita = 0;
+    }
+}
+
+void exibirCarta(Carta c) {
+    printf("\n--- Carta #%d ---\n", c.codigo);
+    printf("Estado: %s\n", c.estado);
+    printf("Cidade: %s\n", c.nome);
+    printf("População: %lld habitantes\n", c.populacao);
+    printf("PIB: %.2f milhões\n", c.pib);
+    printf("Área: %.2f km²\n", c.area);
+    printf("Pontos Turísticos: %d\n", c.pontos_turisticos);
+    printf("Densidade Populacional: %.2f hab/km²\n", c.densidade_populacional);
+    printf("PIB per capita: %.2f\n", c.pib_per_capita);
+}
+
+void exibirTodasCartas(Carta cartas[], int numCartas) {
+    if (numCartas == 0) {
+        printf("Nenhuma carta cadastrada ainda.\n");
+        return;
+    }
+    
+    printf("\n=== TODAS AS CARTAS CADASTRADAS ===\n");
+    for (int i = 0; i < numCartas; i++) {
+        exibirCarta(cartas[i]);
+    }
+}
